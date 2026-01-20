@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Space+Grotesk:wght@300..700&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Li+Ador+Noirrit&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>পরীক্ষার ইন্টারফেস - AI কুইজার</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* --- General Styles --- */
+        .exam-container {
+            display: flex;
+            max-width: 1200px;
+            margin: 40px auto;
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        .question-panel {
+            flex: 3;
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .q-number {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            margin-bottom: 30px;
+            color: var(--text-color);
+        }
+
+        .option-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            background-color: #282828;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-item:hover {
+            background-color: #333;
+        }
+
+        .option-item.selected {
+            background-color: #384238;
+            border-color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .option-radio {
+            margin-right: 15px;
+            accent-color: var(--primary-color);
+            transform: scale(1.2);
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: opacity 0.3s;
+        }
+
+        .prev-btn {
+            background-color: #555;
+            color: var(--text-color);
+        }
+
+        .summary-panel {
+            flex: 1;
+            background-color: var(--card-color);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            height: fit-content;
+            position: sticky;
+            top: 40px;
+        }
+
+        .timer-box {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #333;
+            border-radius: 8px;
+        }
+
+        .timer-box h3 {
+            margin: 0 0 5px 0;
+            color: var(--primary-color);
+            font-size: 1.1em;
+        }
+
+        .timer-box .time {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .question-status-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .status-box {
+            background-color: #333;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .status-box.answered {
+            background-color: var(--primary-color);
+            color: var(--background-color);
+        }
+
+        .status-box.current {
+            border: 3px solid #ffc107;
+        }
+
+        .finish-btn {
+            background-color: #ff5757;
+            color: var(--text-color);
+            width: 100%;
+            border: none;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 1.1em;
+        }
+
+        .finish-btn:hover {
+            background-color: #e55050;
+        }
+
+        .primary-btn {
+            background-color: var(--primary-color);
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* --- REVIEW & EXPLANATION STYLES --- */
+        .option-item.correct {
+            background-color: rgba(40, 167, 69, 0.15) !important;
+            border: 2px solid #28a745 !important;
+        }
+
+        .option-item.wrong {
+            background-color: rgba(220, 53, 69, 0.15) !important;
+            border: 2px solid #dc3545 !important;
+        }
+
+        #score-card {
+            display: none;
+            background-color: #222;
+            border: 2px solid var(--primary-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        #score-card h2 {
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+        }
+
+        #score-card p {
+            font-size: 1.2em;
+            color: #fff;
+            margin: 0;
+        }
+
+        .review-question-block {
+            border-bottom: 1px solid #444;
+            padding-bottom: 30px;
+            margin-bottom: 30px;
+        }
+
+        .review-question-block:last-child {
+            border-bottom: none;
+        }
+
+        /* Explanation Box Design */
+        .explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #2a2a2a;
+            border-left: 4px solid #17a2b8;
+            /* Cyan color border */
+            border-radius: 4px;
+            color: #ddd;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .explanation-title {
+            display: block;
+            font-weight: bold;
+            color: #17a2b8;
+            margin-bottom: 5px;
+        }
+
+        /* Source Text Style */
+        .source-text {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #444;
+            font-size: 0.9em;
+            color: #aaa;
+            font-style: italic;
+        }
+
+        .source-label {
+            color: #ffc107;
+            /* Yellowish for label */
+            font-weight: bold;
+            font-style: normal;
+        }
+
+        .floating-chat-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--primary-color);
+            color: var(--background-color);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            text-align: center;
+            line-height: 1.2;
+            text-decoration: none;
+        }
+
+        .floating-chat-btn {
+            width: 80px;
+            height: 80px;
+        }
+
+        .floating-chat-btn:hover {
+            background-color: #5cb85c;
+            transform: scale(1.5);
+
+        }
+        
+
+
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="logo">AI কুইজ পরীক্ষা চলছে</div>
+        <div class="user-profile">কুইজ: রিসোর্স ফাইল</div>
+    </header>
+
+    <main class="exam-container">
+        <section class="question-panel">
+
+            <div id="score-card">
+                <h2>পরীক্ষা সম্পন্ন!</h2>
+                <p>আপনার স্কোর: <span id="finalScore">0</span> / <span id="totalScore">0</span></p>
+                <button onclick="window.location.href='dashboard.html'" class="nav-btn primary-btn"
+                    style="margin-top: 15px;">ড্যাশবোর্ডে ফিরে যান</button>
+            </div>
+
+            <div id="single-question-view">
+                <div class="question-header">
+                    <div class="q-number">প্রশ্ন: <span id="currentQuestionNumber">1</span> / <span
+                            id="totalQuestions">-</span></div>
+                </div>
+
+                <h2 class="question-text">প্রশ্ন লোড হচ্ছে...</h2>
+
+                <form class="option-list" id="mcqForm">
+                </form>
+
+                <div class="navigation-buttons">
+                    <button id="prevBtn" class="nav-btn prev-btn" disabled>পূর্ববর্তী প্রশ্ন</button>
+                    <button id="nextBtn" class="nav-btn primary-btn">পরবর্তী প্রশ্ন</button>
+                </div>
+            </div>
+
+            <div id="review-list-view" style="display: none;">
+            </div>
+
+        </section>
+
+        <aside class="summary-panel">
+            <div class="timer-box">
+                <h3>বাকি সময়</h3>
+                <div class="time" id="quizTimer">১৫:০০</div>
+            </div>
+
+            <h4>প্রশ্নের স্থিতি</h4>
+            <div class="question-status-grid">
+            </div>
+
+            <button id="finishQuizBtn" class="finish-btn">পরীক্ষা শেষ করুন ও জমা দিন</button>
+        </aside>
+    </main>
+
+    <script>
+        // --- Data Loading ---
+        let quizData = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = {};
+        let timeLeft = (15 * 60);
+        let timerInterval;
+
+        // Load Quiz
+        window.addEventListener('DOMContentLoaded', () => {
+            const storedQuiz = localStorage.getItem('generatedQuiz');
+
+            if (!storedQuiz) {
+                alert("কোন কুইজ পাওয়া যায়নি!");
+                window.location.href = 'quiz_generation.html';
+                return;
+            }
+
+            try {
+                quizData = JSON.parse(storedQuiz);
+                if (quizData.length === 0) throw new Error("Empty Quiz");
+                initQuiz();
+            } catch (e) {
+                console.error(e);
+                alert("কুইজ ডেটা লোড করতে সমস্যা হয়েছে।");
+                window.location.href = 'quiz_generation.html';
+            }
+        });
+
+        // --- Quiz Initialization ---
+        function initQuiz() {
+            document.getElementById('totalQuestions').innerText = quizData.length;
+
+            const gridContainer = document.querySelector('.question-status-grid');
+            gridContainer.innerHTML = '';
+
+            quizData.forEach((_, index) => {
+                const div = document.createElement('div');
+                div.className = 'status-box';
+                div.innerText = index + 1;
+                div.id = `status-${index}`;
+                // Only allow clicking if exam is NOT finished
+                div.onclick = () => {
+                    if (document.getElementById('single-question-view').style.display !== 'none') {
+                        loadQuestion(index);
+                    }
+                };
+                gridContainer.appendChild(div);
+            });
+
+            startTimer();
+            loadQuestion(0);
+        }
+
+        // --- Render Single Question (Exam Mode) ---
+        function loadQuestion(index) {
+            if (index < 0 || index >= quizData.length) return;
+
+            currentQuestionIndex = index;
+            const q = quizData[index];
+
+            // UI Updates
+            document.getElementById('currentQuestionNumber').innerText = index + 1;
+            document.querySelector('.question-text').innerText = q.question;
+
+            // Highlight Sidebar
+            document.querySelectorAll('.status-box').forEach(b => b.classList.remove('current'));
+            document.getElementById(`status-${index}`).classList.add('current');
+
+            // Render Options
+            const form = document.getElementById('mcqForm');
+            form.innerHTML = '';
+
+            q.options.forEach((opt) => {
+                const label = document.createElement('label');
+                label.className = 'option-item';
+
+                const isSelected = userAnswers[index] === opt;
+                if (isSelected) label.classList.add('selected');
+
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = 'answer';
+                input.value = opt;
+                input.className = 'option-radio';
+                input.checked = isSelected;
+
+                input.onchange = () => selectOption(index, opt, label);
+
+                const text = document.createTextNode(opt);
+                label.appendChild(input);
+                label.appendChild(text);
+                form.appendChild(label);
+            });
+
+            // Buttons
+            document.getElementById('prevBtn').disabled = index === 0;
+            document.getElementById('nextBtn').innerText = (index === quizData.length - 1) ? "সমাপ্ত" : "পরবর্তী প্রশ্ন";
+        }
+
+        // --- Handling Selection ---
+        function selectOption(qIndex, answerText, labelElement) {
+            userAnswers[qIndex] = answerText;
+            document.querySelectorAll('.option-item').forEach(item => item.classList.remove('selected'));
+            labelElement.classList.add('selected');
+            document.getElementById(`status-${qIndex}`).classList.add('answered');
+        }
+
+        // --- Navigation ---
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            loadQuestion(currentQuestionIndex - 1);
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (currentQuestionIndex < quizData.length - 1) {
+                loadQuestion(currentQuestionIndex + 1);
+            } else {
+                finishQuiz();
+            }
+        });
+
+        document.getElementById('finishQuizBtn').addEventListener('click', finishQuiz);
+
+        // --- FINISH & GENERATE FULL REVIEW LIST WITH SOURCE ---
+        function finishQuiz() {
+            if (!confirm("আপনি কি নিশ্চিত যে পরীক্ষা জমা দিতে চান?")) return;
+
+            clearInterval(timerInterval);
+
+            // 1. Calculate Score
+            let score = 0;
+            quizData.forEach((q, index) => {
+                if (userAnswers[index] === q.answer) score++;
+            });
+
+
+
+            // 2. Hide Exam View / Show Review View
+            document.getElementById('single-question-view').style.display = 'none';
+            document.getElementById('finishQuizBtn').style.display = 'none';
+            document.getElementById('quizTimer').innerText = "শেষ";
+
+            document.getElementById('score-card').style.display = 'block';
+            document.getElementById('review-list-view').style.display = 'block';
+
+            document.getElementById('finalScore').innerText = score;
+            document.getElementById('totalScore').innerText = quizData.length;
+
+            // --- SAVE SCORE TO DATABASE ---
+            if (typeof firebase !== 'undefined' && firebase.auth) {
+                const user = firebase.auth().currentUser;
+                if (user) {
+                    console.log("Saving score for user:", user.uid);
+                    // Calculate percentage
+                    const percentage = Math.round((score / quizData.length) * 100);
+
+                    if (typeof addScore === 'function') {
+                        addScore(user.uid, percentage);
+                        alert(`Score saved: ${percentage}%`);
+                    } else {
+                        console.error("addScore function missing");
+                    }
+                } else {
+                    // Try to get user from global auth object if 'auth.js' initialized it
+                    if (typeof auth !== 'undefined' && auth.currentUser) {
+                        const percentage = Math.round((score / quizData.length) * 100);
+                        addScore(auth.currentUser.uid, percentage);
+                        alert(`Score saved: ${percentage}%`);
+                    } else {
+                        console.warn("User not logged in, score not saved.");
+                    }
+                }
+            } else {
+                // Fallback check
+                if (typeof auth !== 'undefined' && auth.currentUser) {
+                    const percentage = Math.round((score / quizData.length) * 100);
+                    addScore(auth.currentUser.uid, percentage);
+                    alert(`Score saved: ${percentage}%`);
+                }
+            }
+
+            // 3. Generate HTML for ALL questions
+            const reviewContainer = document.getElementById('review-list-view');
+            reviewContainer.innerHTML = '';
+
+            quizData.forEach((q, index) => {
+
+               
+                // Create Block for each question
+                const qBlock = document.createElement('div');
+                qBlock.className = 'review-question-block';
+
+                // Question Text
+                const h2 = document.createElement('h2');
+                h2.className = 'question-text';
+                h2.style.fontSize = '1.2em';
+                h2.innerText = `${index + 1}. ${q.question}`;
+                qBlock.appendChild(h2);
+
+                // Options List
+                const optList = document.createElement('div');
+                optList.className = 'option-list';
+
+                q.options.forEach(opt => {
+                    const label = document.createElement('label');
+                    label.className = 'option-item';
+                    label.style.cursor = 'default';
+
+                    const isSelected = userAnswers[index] === opt;
+                    const isCorrect = opt === q.answer;
+
+                    // Color Logic
+                    if (isCorrect) {
+                        label.classList.add('correct');
+                        label.innerHTML = `<span>${opt}</span> <span style="margin-left:auto;">✅ সঠিক উত্তর</span>`;
+                    } else if (isSelected && !isCorrect) {
+                        label.classList.add('wrong');
+                        label.innerHTML = `<span>${opt}</span> <span style="margin-left:auto;">❌ আপনার উত্তর</span>`;
+                    } else {
+                        label.innerText = opt;
+                    }
+
+                    optList.appendChild(label);
+                });
+                qBlock.appendChild(optList);
+
+                // --- EXPLANATION & SOURCE BOX ---
+                const explanationDiv = document.createElement('div');
+                explanationDiv.className = 'explanation-box';
+
+                const explanationText = q.explanation ? q.explanation : "বিস্তারিত ব্যাখ্যা নেই।";
+                const sourceText = q.source ? q.source : "নির্দিষ্ট উৎস উল্লেখ নেই।";
+
+                explanationDiv.innerHTML = `
+                <span class="explanation-title">💡 ব্যাখ্যা:</span>
+                ${explanationText}
+                
+                <div class="source-text">
+                    <span class="source-label">📌 উৎস:</span> ${sourceText}
+                </div>
+            `;
+                qBlock.appendChild(explanationDiv);
+                // ---------------------------------
+
+                reviewContainer.appendChild(qBlock);
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Timer ---
+        function startTimer() {
+            const timerDisplay = document.getElementById('quizTimer');
+            timerInterval = setInterval(() => {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    finishQuiz();
+                }
+                timeLeft--;
+            }, 1000);
+        }
+    </script>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="auth.js"></script>
+
+    <!-- Supabase & Score Logic -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+
+    <script>
+        // Override the finishQuiz function from inline script if needed, 
+        // OR better: modify the existing inline script.
+        // Since I can't easily "inject" into the middle of the big inline script with replace_file_content
+        // without replacing the whole block, I will append a listener or helper here?
+        // No, I need to modify the `finishQuiz` function inside the big script block above.
+        // I will use a separate replace_file_content for that.
+    </script>
+    
+
+
+
+</body>
+
+</html>

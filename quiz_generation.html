@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Space+Grotesk:wght@300..700&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Li+Ador+Noirrit&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>কুইজ তৈরি করুন - AI কুইজার</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS from your original code */
+        .header {
+            background-color: var(--card-color);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-size: 1.4em;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .nav a {
+            color: var(--text-color);
+            text-decoration: none;
+            margin: 0 15px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav a.active {
+            background-color: var(--primary-color);
+            color: var(--background-color);
+        }
+
+        .content-area {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .tab-nav {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .tab-nav button {
+            background: none;
+            border: none;
+            padding: 15px 30px;
+            color: #aaa;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: color 0.3s, border-bottom 0.3s;
+        }
+
+        .tab-nav button.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            font-weight: bold;
+        }
+
+        .tab-content {
+            padding-top: 20px;
+        }
+
+        .form-section {
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .form-section h3 {
+            color: var(--text-color);
+            margin-top: 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s, background-color 0.3s;
+            background-color: #282828;
+        }
+
+        .drop-zone:hover {
+            border-color: var(--primary-color);
+            background-color: #333;
+        }
+
+        .drop-zone-text {
+            color: #aaa;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .file-info {
+            margin-top: 15px;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            resize: vertical;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        /* Error Box Style */
+        #error-box {
+            display: none;
+            background-color: #ffe6e6;
+            color: #d8000c;
+            padding: 10px;
+            margin-top: 15px;
+            border: 1px solid #d8000c;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <img src="doubt_zero.png" alt="Logo" style="height: 80px; width:auto; vertical-align: middle;">
+        <nav class="nav">
+            <a href="dashboard.html">ড্যাশবোর্ড</a>
+            <a href="quiz_generation.html" class="active">কুইজ তৈরি</a>
+            <a href="doubt_solving_chat.html">AI সহকারী</a>
+        </nav>
+        <div class="user-profile">স্বাগতম, <strong id="user-name">User</strong>!</div>
+    </header>
+
+    <main class="content-area">
+        <h1>কুইজ তৈরি করুন</h1>
+        <p style="color: #aaa; margin-bottom: 40px;">আপনার প্রয়োজন অনুযায়ী প্রম্পট বা রিসোর্স থেকে কুইজ জেনারেট করুন!
+        </p>
+
+        <div class="tab-nav">
+            <button id="tabPrompt" class="active">প্রম্পট কুইজ</button>
+            <button id="tabResource">রিসোর্স কুইজ</button>
+        </div>
+
+        <div id="contentPrompt" class="tab-content">
+            <div class="form-section">
+                <h3>বিষয়/প্রম্পট ইনপুট দিন</h3>
+                <form id="promptForm">
+                    <div class="input-group">
+                        <label for="topic">আপনার প্রম্পট লিখুন</label>
+                        <textarea id="topic" name="topic" rows="4" required
+                            placeholder='উদাহরণ: "ভারতের স্বাধীনতা আন্দোলনের প্রধান কারণ ও প্রভাব নিয়ে ৫টি মাঝারি MCQ তৈরি করো।"'></textarea>
+                    </div>
+                    <div class="input-group" style="display: flex; gap: 20px;">
+                        <div style="flex: 1;">
+                            <label for="countPrompt">প্রশ্নের সংখ্যা</label>
+                            <select id="countPrompt" name="count" required>
+                                <option value="5">৫</option>
+                                <option value="10">১০</option>
+                                <option value="15">১৫</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="difficultyPrompt">কঠিনতার স্তর</label>
+                            <select id="difficultyPrompt" name="difficulty" required>
+                                <option value="easy">সহজ</option>
+                                <option value="medium" selected>মাঝারি</option>
+                                <option value="hard">কঠিন</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" id="generatePromptBtn" class="btn primary-btn" style="margin-top: 20px;">AI-এর
+                        মাধ্যমে কুইজ তৈরি করুন</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="contentResource" class="tab-content" style="display: none;">
+            <div class="form-section">
+                <h3>PDF বা ইমেজ ফাইল আপলোড</h3>
+                <form id="resourceForm">
+                    <input type="file" id="fileUpload" style="display: none;" accept=".pdf, .jpg, .png, .jpeg">
+
+                    <div class="drop-zone" id="dropZone">
+                        <p class="drop-zone-text">এখানে **PDF বা ছবি** টেনে এনে রাখুন অথবা **ক্লিক করুন**।</p>
+                        <p style="color: #666; font-size: 0.9em;">(সর্বোচ্চ ফাইল সাইজ: 4MB)</p>
+                    </div>
+
+                    <div id="fileStatus" class="file-info" style="display: none;">ফাইল: <span></span> - আপলোড হয়েছে!
+                    </div>
+
+                    <div class="input-group" style="display: flex; gap: 20px; margin-top: 20px;">
+                        <div style="flex: 1;">
+                            <label for="countResource">প্রশ্নের সংখ্যা</label>
+                            <select id="countResource" required>
+                                <option value="5">৫</option>
+                                <option value="10">১০</option>
+                                <option value="15">১৫</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="difficultyResource">কঠিনতার স্তর</label>
+                            <select id="difficultyResource" required>
+                                <option value="easy">সহজ</option>
+                                <option value="medium" selected>মাঝারি</option>
+                                <option value="hard">কঠিন</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn primary-btn" id="createQuizBtn"
+                        style="margin-top: 30px; display: none;">আপলোড করা কন্টেন্ট থেকে কুইজ তৈরি করুন</button>
+
+                </form>
+            </div>
+        </div>
+
+        <div id="error-box">
+            <strong>Error:</strong> <span id="error-message"></span>
+        </div>
+
+    </main>
+
+    <script src="config.js"></script>
+    <script>
+        // ==========================================
+        // CONFIGURATION
+        // ==========================================
+        // Load API Key from config.js
+        const API_KEY = CONFIG.API_KEY || "";
+
+        if (!API_KEY) {
+            console.warn("API Key is missing in config.js");
+        }
+
+        // ==========================================
+        // DOM Elements
+        // ==========================================
+        const tabPrompt = document.getElementById('tabPrompt');
+        const tabResource = document.getElementById('tabResource');
+        const contentPrompt = document.getElementById('contentPrompt');
+        const contentResource = document.getElementById('contentResource');
+
+        // Resource Elements
+        const fileUpload = document.getElementById('fileUpload');
+        const fileStatus = document.getElementById('fileStatus');
+        const createQuizBtn = document.getElementById('createQuizBtn');
+
+        // Prompt Elements
+        const generatePromptBtn = document.getElementById('generatePromptBtn');
+
+        // Error Elements
+        const errorBox = document.getElementById('error-box');
+        const errorMsg = document.getElementById('error-message');
+
+        // State
+        let selectedFile = null;
+        let fileBase64 = null;
+        let fileType = null;
+
+        // ==========================================
+        // Tab Logic
+        // ==========================================
+        function switchTab(mode) {
+            tabPrompt.classList.remove('active');
+            tabResource.classList.remove('active');
+            contentPrompt.style.display = 'none';
+            contentResource.style.display = 'none';
+
+            // Hide errors when switching
+            errorBox.style.display = 'none';
+
+            if (mode === 'prompt') {
+                tabPrompt.classList.add('active');
+                contentPrompt.style.display = 'block';
+            } else if (mode === 'resource') {
+                tabResource.classList.add('active');
+                contentResource.style.display = 'block';
+            }
+        }
+
+        tabPrompt.addEventListener('click', () => switchTab('prompt'));
+        tabResource.addEventListener('click', () => switchTab('resource'));
+
+        // ==========================================
+        // File Handling Logic
+        // ==========================================
+        document.getElementById('dropZone').addEventListener('click', () => fileUpload.click());
+
+        fileUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 4 * 1024 * 1024) { // 4MB Limit
+                    alert("ফাইলটি অনেক বড়। দয়া করে 4MB এর ছোট ফাইল দিন।");
+                    return;
+                }
+
+                selectedFile = file;
+                fileStatus.querySelector('span').textContent = file.name;
+                fileStatus.style.display = 'block';
+                createQuizBtn.style.display = 'block';
+                errorBox.style.display = 'none';
+
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    const base64String = event.target.result.split(',')[1];
+                    fileBase64 = base64String;
+                    fileType = file.type;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // ==========================================
+        // Error Helper
+        // ==========================================
+        function showError(message) {
+            errorMsg.innerText = message;
+            errorBox.style.display = 'block';
+
+            // Reset Buttons
+            createQuizBtn.disabled = false;
+            createQuizBtn.innerText = "আপলোড করা কন্টেন্ট থেকে কুইজ তৈরি করুন";
+
+            generatePromptBtn.disabled = false;
+            generatePromptBtn.innerText = "AI-এর মাধ্যমে কুইজ তৈরি করুন";
+        }
+
+        // ==========================================
+        // LOGIC 1: PROMPT QUIZ GENERATION (Text Only)
+        // ==========================================
+        document.getElementById('promptForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+            errorBox.style.display = 'none';
+
+            const topic = document.getElementById('topic').value;
+            const count = document.getElementById('countPrompt').value;
+            const difficulty = document.getElementById('difficultyPrompt').value;
+
+            if (!topic) return;
+
+            generatePromptBtn.innerText = "AI মডেল খুঁজছে...";
+            generatePromptBtn.disabled = true;
+
+            try {
+                // Construct the Prompt
+                // const promptText = `
+                //     Act as a strict API that outputs ONLY JSON.
+                //     Create a multiple-choice quiz about: "${topic}".
+                //     Quantity: ${count} questions.
+                //     Difficulty: ${difficulty}.
+                //     Language: Bengali.
+
+                //     STRUCTURE:
+                //     Return a JSON Array of objects. No markdown. No "Here is the code".
+                //     [
+                //       {
+                //         "question": "Question text in Bengali",
+                //         "options": ["Option A", "Option B", "Option C", "Option D"],
+                //         "answer": "Correct Option Text",
+                //         "explanation": "Short explanation in Bengali why this is correct",
+                //         "source": "Context/Topic Name"
+                //       }
+                //     ]
+                // `;
+
+                const promptText = `
+    Act as a strict API that outputs ONLY JSON.
+    Task: Create a multiple-choice quiz based on the topic: "${topic}".
+    Quantity: ${count} questions.
+    Difficulty: ${difficulty}.
+
+    LANGUAGE INSTRUCTION:
+    - Detect the language of the user's topic input "${topic}".
+    - If the input is in Bengali, generate the questions, options, and explanations in **Bengali**.
+    - If the input is in English, generate the questions, options, and explanations in **English**.
+
+    SOURCE REQUIREMENT:
+    - In the "source" field, provide the Topic Name followed by **1 or 2 real, working URL links** for further reading (e.g., Wikipedia, Britannica, or reputable news/educational sites).
+
+    STRUCTURE:
+    Return a RAW JSON Array of objects. No markdown. No "Here is the code".
+    [
+      {
+        "question": "Question text in the detected language",
+        "options": ["Option A", "Option B", "Option C", "Option D"],
+        "answer": "Exact text of the correct option",
+        "explanation": "Short explanation in the detected language",
+        "source": "Topic Name (https://real-link.com)"
+      }
+    ]
+`;
+
+                const quizData = await callGeminiAPI(promptText, null, null);
+
+                // Save and Redirect
+                localStorage.setItem('generatedQuiz', JSON.stringify(quizData));
+                window.location.href = 'exam_interface.html';
+
+            } catch (error) {
+                console.error(error);
+                showError("কুইজ তৈরিতে সমস্যা হয়েছে: " + error.message);
+            }
+        });
+
+        // ==========================================
+        // LOGIC 2: RESOURCE QUIZ GENERATION (File)
+        // ==========================================
+        document.getElementById('resourceForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+            errorBox.style.display = 'none';
+
+            if (!fileBase64) {
+                alert("ফাইল প্রসেসিং চলছে, অনুগ্রহ করে অপেক্ষা করুন...");
+                return;
+            }
+
+            const count = document.getElementById('countResource').value;
+            const difficulty = document.getElementById('difficultyResource').value;
+
+            createQuizBtn.innerText = "AI মডেল খুঁজছে...";
+            createQuizBtn.disabled = true;
+
+            try {
+                // const promptText = `
+                //     Task: Create exactly ${count} multiple-choice questions (MCQs) in Bengali based on the attached file.
+                //     Difficulty: ${difficulty}.
+
+                //     IMPORTANT Requirements:
+                //     1. Provide a short explanation (in Bengali) for why the answer is correct.
+                //     2. Provide the Source/Reference from the text if possible.
+
+                //     Format: Return a RAW JSON Array ONLY. No Markdown.
+                //     JSON Structure:
+                //     [
+                //       {
+                //         "question": "Question string",
+                //         "options": ["Option A", "Option B", "Option C", "Option D"],
+                //         "answer": "Exact text of correct option",
+                //         "explanation": "Explanation in Bengali",
+                //         "source": "Reference location in text"
+                //       }
+                //     ]
+                // `;
+
+                const promptText = `
+    Act as a strict API that outputs ONLY JSON.
+    Task: Create exactly ${count} multiple-choice questions (MCQs) based on the attached file content.
+    Difficulty: ${difficulty}.
+
+    LANGUAGE INSTRUCTION:
+    - Analyze the text inside the attached file.
+    - If the file content is primarily in **Bengali**, generate the questions, options, and explanations in **Bengali**.
+    - If the file content is primarily in **English**, generate the questions, options, and explanations in **English**.
+
+    SOURCE REQUIREMENT:
+    - In the "source" field, you MUST include two things:
+      1. The specific section/context from the file.
+      2. **1 or 2 real, working external URL links** (e.g., Wikipedia, Britannica, or reputable news/educational sites) related to the specific question topic.
+
+    STRUCTURE:
+    Return a RAW JSON Array of objects. No markdown. No "Here is the code".
+    [
+      {
+        "question": "Question text in the detected language",
+        "options": ["Option A", "Option B", "Option C", "Option D"],
+        "answer": "Exact text of correct option",
+        "explanation": "Short explanation in the detected language",
+        "source": "Context from file (https://example.com/relevant-link)"
+      }
+    ]
+`;
+
+                const quizData = await callGeminiAPI(promptText, fileBase64, fileType);
+
+                localStorage.setItem('generatedQuiz', JSON.stringify(quizData));
+                window.location.href = 'exam_interface.html';
+
+            } catch (error) {
+                console.error(error);
+                showError("কুইজ তৈরিতে সমস্যা হয়েছে: " + error.message);
+            }
+        });
+
+        // ==========================================
+        // UNIFIED GEMINI API FUNCTION (WITH AUTO-DETECT)
+        // ==========================================
+        async function callGeminiAPI(promptText, base64Data, mimeType) {
+            if (!API_KEY || API_KEY.length < 10) {
+                throw new Error("API Key সেট করা হয়নি। কোড এডিটরে গিয়ে Key বসান।");
+            }
+
+            // ----------------------------------------------------
+            // STEP 1: AUTO-DETECT AVAILABLE MODELS
+            // ----------------------------------------------------
+            // This prevents "Model not found" errors by asking Google what is available.
+            const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${API_KEY}`;
+            const listResp = await fetch(listUrl);
+
+            if (!listResp.ok) {
+                const errData = await listResp.json();
+                throw new Error("API Key Error (Listing Models): " + (errData.error?.message || "Check your key"));
+            }
+
+            const listData = await listResp.json();
+
+            // Find models that support 'generateContent'
+            const validModels = listData.models.filter(m =>
+                m.supportedGenerationMethods &&
+                m.supportedGenerationMethods.includes("generateContent")
+            );
+
+            if (validModels.length === 0) {
+                throw new Error("আপনার API Key দিয়ে কোনো টেক্সট মডেল ব্যবহার করা যাচ্ছে না।");
+            }
+
+            // Prefer 'flash' (faster/cheaper), then 'pro', then 'gemini-1.5'
+            validModels.sort((a, b) => {
+                const aName = a.name.toLowerCase();
+                const bName = b.name.toLowerCase();
+                // If a has 'flash' and b doesn't, a comes first
+                if (aName.includes('flash') && !bName.includes('flash')) return -1;
+                if (!aName.includes('flash') && bName.includes('flash')) return 1;
+                return 0;
+            });
+
+            // Use the best available model name (e.g., "models/gemini-1.5-flash-001")
+            const selectedModelName = validModels[0].name;
+            console.log("Using Model:", selectedModelName);
+
+            // Update button text to show progress
+            if (document.getElementById('generatePromptBtn')) document.getElementById('generatePromptBtn').innerText = "AI কুইজ জেনারেট করছে...";
+            if (document.getElementById('createQuizBtn')) document.getElementById('createQuizBtn').innerText = "AI কুইজ জেনারেট করছে...";
+
+            // ----------------------------------------------------
+            // STEP 2: GENERATE CONTENT
+            // ----------------------------------------------------
+            // selectedModelName ALREADY includes "models/", so we don't add it again.
+            const generateUrl = `https://generativelanguage.googleapis.com/v1beta/${selectedModelName}:generateContent?key=${API_KEY}`;
+
+            // Build request body
+            const requestBody = {
+                contents: [{
+                    parts: [
+                        { text: promptText }
+                    ]
+                }]
+            };
+
+            // If file exists, attach it
+            if (base64Data && mimeType) {
+                requestBody.contents[0].parts.push({
+                    inline_data: {
+                        mime_type: mimeType,
+                        data: base64Data
+                    }
+                });
+            }
+
+            // Call API
+            const response = await fetch(generateUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody)
+            });
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error?.message || `HTTP Error: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            if (!data.candidates || !data.candidates[0].content) {
+                throw new Error("AI কোনো উত্তর দিতে পারেনি (Blank Response)।");
+            }
+
+            // Clean JSON Response
+            const rawText = data.candidates[0].content.parts[0].text;
+
+            // Find JSON array brackets to ignore any Markdown text around it
+            const firstBracket = rawText.indexOf('[');
+            const lastBracket = rawText.lastIndexOf(']');
+
+            if (firstBracket === -1 || lastBracket === -1) {
+                throw new Error("AI সঠিক ফরম্যাটে ডেটা দেয়নি (JSON Array পাওয়া যায়নি)।");
+            }
+
+            const cleanJSON = rawText.substring(firstBracket, lastBracket + 1);
+
+            try {
+                return JSON.parse(cleanJSON);
+            } catch (e) {
+                throw new Error("JSON পার্সিং এরর: AI এর আউটপুট সঠিক ছিল না। আবার চেষ্টা করুন।");
+            }
+        }
+    </script>
+</body>
+
+</html>

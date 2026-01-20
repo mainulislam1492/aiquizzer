@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supabase List Appender</title>
+    
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- <script src="script.js" defer></script> -->
+
+     
+    <!-- New code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Li+Ador+Noirrit&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ড্যাশবোর্ড - AI কুইজার</title>
+    <link rel="stylesheet" href="style.css">
+
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+<style>
+         /* new code */
+        :root {
+        --bg-color: #1f2937; /* Dark Slate Blue */
+        --card-bg: #374151; /* Medium Slate Blue */
+        --text-color: #f3f4f6; /* Light Gray */
+        --accent-green: #10b981;
+        --accent-red: #ef4444;
+        --accent-yellow: #f59e0b;
+    }
+
+
+    .action-card {
+        background-color: var(--card-bg);
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+        
+        width: 100%;
+        max-width: 900px;
+        /* Ensure text color is set for this card specifically */
+        color: var(--text-color); 
+
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="section">
+        <h2>1. Add Number</h2>
+        <div class="input-group">
+            <label for="inputId">ID</label>
+            <input type="text" id="inputId" placeholder="e.g. ID1">
+        </div>
+        <div class="input-group">
+            <label for="inputNum">Number</label>
+            <input type="number" id="inputNum" placeholder="e.g. 5">
+        </div>
+        <button class="btn-add" onclick="submitData()">Add to Database</button>
+        <div id="addStatus" class="status"></div>
+    </div>
+
+    <div class="section">
+        <h2>2. View List</h2>
+        <div class="input-group">
+            <label for="searchId">Search by ID</label>
+            <input type="text" id="searchId" placeholder="Enter ID to view...">
+        </div>
+        <button class="btn-view" onclick="viewData()">View List</button>
+        <div id="viewResult" class="result-box"></div>
+    </div>
+</div>
+
+<div class="action-card" style="margin-top: 20px;">
+    <h3 class="text-xl font-bold mb-4">স্কোর ট্রেন্ড</h3>
+
+    <div style="height: 250px;">
+        <canvas id="performanceChart"></canvas>
+    </div>
+
+    <button onclick="location.href='history.html'" class="btn secondary-btn" style="margin-top: 20px;">
+        বিস্তারিত বিশ্লেষণ দেখুন
+    </button>
+</div>
+
+<!-- <script src="chart-logic.js"></script> -->
+
+</body>
+</html>

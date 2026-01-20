@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI চ্যাট সহকারী - AI কুইজার</title>
+    <style>
+        :root {
+            --primary-color: #00bfff;
+            --secondary-color: #333;
+            --background-color: #1a1a1a;
+            --card-color: #242424;
+            --text-color: #e0e0e0;
+            --border-color: #3d3d3d;
+        }
+
+        body { font-family: 'Hind Siliguri', sans-serif; background-color: var(--background-color); color: var(--text-color); margin: 0; }
+        
+        .header {
+            background-color: var(--card-color);
+            padding: 15px 40px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo { font-size: 1.4em; color: var(--primary-color); font-weight: bold; }
+        .nav a { color: var(--text-color); text-decoration: none; margin-left: 20px; }
+        .nav a.active { color: var(--primary-color); border-bottom: 2px solid var(--primary-color); }
+
+        .chat-container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+
+        .chat-box {
+            background-color: var(--card-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            height: 75vh;
+            overflow: hidden;
+        }
+
+        .message-area { flex-grow: 1; padding: 20px; overflow-y: auto; border-bottom: 1px solid var(--border-color); }
+
+        .message { margin-bottom: 20px; padding: 12px 15px; border-radius: 10px; max-width: 85%; line-height: 1.6; }
+        .user-message { background-color: var(--primary-color); color: #000; align-self: flex-end; margin-left: auto; }
+        .ai-message { background-color: #333; border-left: 4px solid var(--primary-color); margin-right: auto; }
+        .ai-message h5 { color: var(--primary-color); margin: 0 0 5px 0; }
+
+        /* Attachment Preview */
+        .attachment-preview {
+            display: none;
+            padding: 10px 20px;
+            background: #2a2a2a;
+            border-top: 1px solid var(--border-color);
+            align-items: center;
+            justify-content: space-between;
+        }
+        .preview-text { font-size: 13px; color: var(--primary-color); }
+        .remove-file { cursor: pointer; color: #ff4d4d; font-weight: bold; }
+
+        /* Input Area */
+        .input-area { padding: 15px; display: flex; gap: 10px; align-items: center; background: #222; }
+        .input-area textarea {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            resize: none;
+            height: 40px;
+        }
+
+        .file-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            color: var(--text-color);
+            transition: 0.3s;
+        }
+        .file-btn:hover { color: var(--primary-color); }
+
+        .send-btn {
+            background-color: var(--primary-color);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .chat-img-thumb { max-width: 200px; border-radius: 8px; margin-top: 10px; border: 1px solid #555; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">💬 AI চ্যাট সহকারী</div>
+        <nav class="nav">
+            <a href="dashboard.html">ড্যাশবোর্ড</a>
+            <a href="doubt_solving_chat.html" class="active">AI সহকারী</a>
+        </nav>
+    </header>
+
+    <main class="chat-container">
+        <div class="chat-box">
+            <div class="message-area" id="messageArea">
+                <div class="ai-message message">
+                    <h5>AI সহকারী</h5>
+                    <p>স্বাগতম! আপনি টেক্সট মেসেজের পাশাপাশি ছবি (Image) বা PDF আপলোড করে প্রশ্ন করতে পারেন।</p>
+                </div>
+            </div>
+
+            <div class="attachment-preview" id="attachmentPreview">
+                <span class="preview-text" id="fileName">File name here</span>
+                <span class="remove-file" onclick="clearFile()">✕</span>
+            </div>
+            
+            <div class="input-area">
+                <label for="fileInput" class="file-btn">📎</label>
+                <input type="file" id="fileInput" hidden accept="image/*,application/pdf">
+                
+                <textarea id="userInput" placeholder="আপনার প্রশ্ন এখানে লিখুন..."></textarea>
+                <button class="send-btn" onclick="sendMessage()">পাঠান</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="config.js"></script>
+    <script>
+        const messageArea = document.getElementById('messageArea');
+const userInput = document.getElementById('userInput');
+const fileInput = document.getElementById('fileInput');
+const attachmentPreview = document.getElementById('attachmentPreview');
+const fileNameDisplay = document.getElementById('fileName');
+
+const API_KEY = CONFIG.API_KEY || "";
+
+        if (!API_KEY) {
+            console.warn("API Key is missing in config.js");
+        }
+// Gemini 1.5 Flash supports Multimodal inputs (Text + Image + PDF)
+// এই URL টি ব্যবহার করুন (v1beta + gemini-1.5-flash-latest)
+// ২.০ ফ্ল্যাশ ট্রাই করুন, যা বর্তমানে অনেক বেশি স্টেবল
+// ১.৫ ফ্ল্যাশ মডেলটি ব্যবহার করুন, এতে কোটা লিমিট বেশি থাকে
+const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${API_KEY}`;
+let selectedFile = null;
+
+// 1. Handle File Selection
+fileInput.addEventListener('change', function() {
+    if (this.files && this.files[0]) {
+        selectedFile = this.files[0];
+        fileNameDisplay.textContent = "সংযুক্ত: " + selectedFile.name;
+        attachmentPreview.style.display = 'flex';
+    }
+});
+
+function clearFile() {
+    selectedFile = null;
+    fileInput.value = '';
+    attachmentPreview.style.display = 'none';
+}
+
+// 2. Convert File to Base64 (Required for Gemini API)
+async function fileToGenerativePart(file) {
+    const base64Data = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result.split(',')[1]);
+        reader.readAsDataURL(file);
+    });
+    return {
+        inline_data: {
+            data: base64Data,
+            mime_type: file.type
+        }
+    };
+}
+
+// 3. Main Send Function
+async function sendMessage() {
+    const text = userInput.value.trim();
+    if (text === "" && !selectedFile) return;
+
+    // display User Message
+    const userMsgDiv = document.createElement('div');
+    userMsgDiv.className = 'user-message message';
+    
+    let userHTML = `<p>${text}</p>`;
+    if (selectedFile && selectedFile.type.startsWith('image/')) {
+        const url = URL.createObjectURL(selectedFile);
+        userHTML += `<img src="${url}" class="chat-img-thumb">`;
+    } else if (selectedFile) {
+        userHTML += `<p style="font-size:12px; opacity:0.8;">📄 ${selectedFile.name}</p>`;
+    }
+    userMsgDiv.innerHTML = userHTML;
+    messageArea.appendChild(userMsgDiv);
+
+    // Show Typing State
+    const aiMsgDiv = document.createElement('div');
+    aiMsgDiv.className = 'ai-message message';
+    aiMsgDiv.innerHTML = '<h5>AI সহকারী</h5><p>আপনার ফাইল ও প্রশ্ন বিশ্লেষণ করা হচ্ছে...</p>';
+    messageArea.appendChild(aiMsgDiv);
+    messageArea.scrollTop = messageArea.scrollHeight;
+
+    // Clear Inputs
+    const currentFile = selectedFile;
+    userInput.value = '';
+    clearFile();
+
+    // Prepare API Payload
+    // const promptParts = [{ text: "You are an expert doubt solver. Analyze the provided content (text/image/pdf) and provide a clear solution.\n\nQuestion: " + text }];
+    const promptParts = [{ text: "You are an expert doubt solver. Analyze the provided content (text/image/pdf) and provide a clear solution. Always include 1 or 2 real Source Links at the end.\n\nQuestion: " + text }];
+
+    // const promptParts = `
+    //     You are a Doubt Solver AI. Analyze the provided content (text/image/pdf) and provide a clear solution
+    //    1. Always include 1 or 2 real Source Links at the end.
+    // `;
+
+    if (currentFile) {
+        const filePart = await fileToGenerativePart(currentFile);
+        promptParts.push(filePart);
+    }
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+           // নিশ্চিত করুন JSON.stringify এর ভিতরে contents ঠিক এভাবে আছে
+body: JSON.stringify({
+    contents: [
+        {
+            parts: promptParts // এখানে promptParts একটি অ্যারে হতে হবে
+        }
+    ]
+})
+        });
+
+        const data = await response.json();
+
+        // যদি Google API থেকে কোনো ভুল মেসেজ আসে
+        if (data.error) {
+            console.error("Gemini API Error:", data.error);
+            aiMsgDiv.querySelector('p').innerHTML = `<span style="color: #ff4d4d;">এপিআই এরর: ${data.error.message}</span>`;
+            return;
+        }
+
+        const aiText = data.candidates[0].content.parts[0].text;
+
+        // Formatting
+        let formattedText = aiText.replace(/\n/g, '<br>');
+        formattedText = formattedText.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" style="color:#00aaff;">🔗 $1</a>');
+
+        aiMsgDiv.querySelector('p').innerHTML = formattedText;
+    } catch (error) {
+        console.error("System Error:", error);
+        aiMsgDiv.querySelector('p').textContent = "সার্ভারের সাথে সংযোগ বিচ্ছিন্ন হয়েছে। ইন্টারনেট চেক করুন।";
+    }
+    messageArea.scrollTop = messageArea.scrollHeight;
+}
+
+// Enter Key Support
+userInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+    </script>
+</body>
+</html>
